@@ -1,31 +1,136 @@
 html {
-  font-size: 14px;
+    font-size: 14px;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+    html {
+        font-size: 16px;
+    }
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+.btn-outline-sage {
+    color: #557560;
+    border: 1.5px solid #7c9a87;
+    background-color: transparent;
+    transition: all 0.2s ease;
 }
 
-html {
-  position: relative;
-  min-height: 100%;
+    .btn-outline-sage:hover {
+        background-color: #eaf2ed;
+        border-color: #678572;
+        color: #3f5948;
+    }
+
+.brand-script {
+    font-family: 'Dancing Script', cursive;
+    color: #f8d5b8;
+    font-size: 1.35em;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
 }
 
 body {
-  margin-bottom: 60px;
+    background-color: #faf8f5;
+    color: #2f3632;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    margin-bottom: 0;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+.navbar {
+    background-color: #ffffff !important;
+    border-bottom: 1px solid #ece8e1 !important;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+
+.footer {
+    position: static !important;
+    width: 100%;
+    background-color: #f3efe9;
+    border-top: 1px solid #e6e0d6;
+    padding: 1.25rem 0;
+    margin-top: 4rem;
+    color: #6c757d;
+}
+
+.hero-banner {
+    background: linear-gradient(rgba(32, 38, 35, 0.45), rgba(32, 38, 35, 0.55)), url('/images/hero.jpg') center/cover no-repeat;
+    border-radius: 1.5rem;
+    min-height: 420px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.btn-sage {
+    background-color: #7c9a87;
+    border-color: #7c9a87;
+    color: #ffffff;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+    .btn-sage:hover {
+        background-color: #678572;
+        border-color: #678572;
+        color: #ffffff;
+        transform: translateY(-2px);
+    }
+
+.btn-soft-outline {
+    background-color: rgba(255, 255, 255, 0.15);
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    color: #ffffff;
+    backdrop-filter: blur(4px);
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+    .btn-soft-outline:hover {
+        background-color: rgba(255, 255, 255, 0.3);
+        color: #ffffff;
+        transform: translateY(-2px);
+    }
+
+.step-card, .dest-card {
+    background-color: #ffffff;
+    border: 1px solid #efebe4;
+    border-radius: 1.25rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .step-card:hover, .dest-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 28px rgba(47, 54, 50, 0.08) !important;
+    }
+
+    .dest-card img {
+        height: 220px;
+        object-fit: cover;
+        border-top-left-radius: 1.25rem;
+        border-top-right-radius: 1.25rem;
+    }
+
+.icon-circle {
+    width: 64px;
+    height: 64px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 1.6rem;
+}
+
+.bg-pale-sage {
+    background-color: #eaf2ed;
+    color: #557560;
+}
+
+.bg-pale-peach {
+    background-color: #fbf0e8;
+    color: #c47d56;
+}
+
+.bg-pale-sky {
+    background-color: #eaf2f8;
+    color: #547e9e;
 }
