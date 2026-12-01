@@ -1,8 +1,109 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewBag.Title = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="hero-banner text-white text-center p-5 my-4 shadow-sm">
+    <span class="badge bg-white bg-opacity-75 text-dark rounded-pill px-3 py-2 mb-3 fw-semibold">
+        <i class="bi bi-compass me-1"></i> Your Travel Companion
+    </span>
+    <h1 class="display-4 fw-bold mb-3">
+        Enjoy your travels with <br />
+        <span class="brand-script">Trip Planner</span>
+    </h1>
+    <p class="lead mb-4" style="max-width: 600px;">
+        Organize your destinations, itineraries, and ideas in one calm, simple place.
+    </p>
+
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+        <!--asp-controller="Trips" asp-action="New"-->
+        <a class="btn btn-sage fw-semibold btn-lg rounded-pill px-4 shadow-sm">
+            <i class="bi bi-plus-circle me-2"></i>Add a trip
+        </a>
+        <!--asp-controller="Trips" asp-action="Index"-->
+        <a class="btn btn-soft-outline fw-semibold btn-lg rounded-pill px-4">
+            <i class="bi bi-map me-2"></i>Show trips
+        </a>
+    </div>
+</div>
+
+<div class="my-5 text-center">
+    <h2 class="fw-bold mb-2">Plan your next trip in 3 steps</h2>
+    <p class="text-muted mb-4">Simple, fast, and stress-free planning</p>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card step-card shadow-sm p-4 h-100">
+                <div class="icon-circle bg-pale-sage mx-auto mb-3">
+                    <i class="bi bi-geo-alt-fill"></i>
+                </div>
+                <h4 class="fw-bold">1. Create your trip</h4>
+                <p class="text-muted mb-0">Pick your destination and travel dates.</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card step-card shadow-sm p-4 h-100">
+                <div class="icon-circle bg-pale-peach mx-auto mb-3">
+                    <i class="bi bi-calendar-check-fill"></i>
+                </div>
+                <h4 class="fw-bold">2. Plan your itinerary</h4>
+                <p class="text-muted mb-0">Add places to visit, activities, and notes.</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card step-card shadow-sm p-4 h-100">
+                <div class="icon-circle bg-pale-sky mx-auto mb-3">
+                    <i class="bi bi-suitcase-lg-fill"></i>
+                </div>
+                <h4 class="fw-bold">3. Save and explore</h4>
+                <p class="text-muted mb-0">Keep everything organized and enjoy your journey.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="my-5">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold mb-2">Inspiration for your next trip</h2>
+        <p class="text-muted">Popular destinations to spark your next adventure</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card dest-card shadow-sm h-100">
+                <img src="~/images/mallorca.jpg" class="card-img-top" alt="Mallorca, Spain">
+                <div class="card-body d-flex justify-content-between align-items-center p-3">
+                    <h5 class="card-title fw-bold mb-0">Mallorca, Spain</h5>
+                    <span class="badge bg-pale-peach rounded-pill px-3 py-2">
+                        <i class="bi bi-sun-fill me-1"></i>Beach
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card dest-card shadow-sm h-100">
+                <img src="~/images/swiss.jpg" class="card-img-top" alt="Swiss Alps">
+                <div class="card-body d-flex justify-content-between align-items-center p-3">
+                    <h5 class="card-title fw-bold mb-0">Zermatt, Switzerland</h5>
+                    <span class="badge bg-pale-sky rounded-pill px-3 py-2">
+                        <i class="bi bi-snow me-1"></i>Mountains
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card dest-card shadow-sm h-100">
+                <img src="~/images/china.jpg" class="card-img-top" alt="China">
+                <div class="card-body d-flex justify-content-between align-items-center p-3">
+                    <h5 class="card-title fw-bold mb-0">Zhangjiajie, China</h5>
+                    <span class="badge bg-pale-sage rounded-pill px-3 py-2">
+                        <i class="bi bi-tree-fill me-1"></i>Nature
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
