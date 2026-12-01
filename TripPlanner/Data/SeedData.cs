@@ -2,35 +2,145 @@
 using Microsoft.EntityFrameworkCore;
 using TripPlanner.Models;
 
-namespace TripPlanner.Data
+namespace TripPlanner.Data;
+
+public class SeedData
 {
-    public class SeedData
+    private const string ToDo = "To Do";
+    private const string InProgress = "In Progress";
+    private const string Done = "Done";
+    public static void Initialize(IServiceProvider serviceProvider)
     {
-        private const string ToDo = "To Do";
-        private const string InProgress = "In Progress";
-        private const string Done = "Done";
-        public static async Task InitializeAsync(IServiceProvider services)
+        using (var context = new ApplicationDbContext(
+            serviceProvider.GetRequiredService<DbContextOptions<ApplicationDbContext>>()))
         {
-            var db = services.GetRequiredService<ApplicationDbContext>();
-            var userManager = services.GetRequiredService<UserManager<IdentityUser>>();
 
-            if (await db.Trips.AnyAsync()) return;
-            var daniel = await CreateUserAsync(userManager, "dan@test.com");
-            var bogdan = await CreateUserAsync(userManager, "bogdan@test.com");
-            var andrei = await CreateUserAsync(userManager, "andrei@test.com");
-            var maria = await CreateUserAsync(userManager, "maria@test.com");
-            var diana = await CreateUserAsync(userManager, "diana@test.com");
+            if (context.Roles.Any())
+            {
+                return; // baza de date conține deja roluri
+            }
 
+            context.Roles.AddRange(
+                    new IdentityRole { Id = "c19194ba-4697-4197-9439-258af30d4970", Name = "Admin", NormalizedName = "Admin".ToUpper() },
+                    new IdentityRole { Id = "c19194ba-4697-4197-9439-258af30d4971", Name = "Member", NormalizedName = "Member".ToUpper() }
+                );
+
+            var hasher = new PasswordHasher<ApplicationUser>();
+
+            var admin = new ApplicationUser
+            {
+                Id = "c19194ba-4697-4197-9439-258af30d4972",
+                UserName = "admin@test.com",
+                EmailConfirmed = true,
+                NormalizedEmail = "ADMIN@TEST.COM",
+                Email = "admin@test.com",
+                NormalizedUserName = "ADMIN@TEST.COM",
+                PasswordHash = hasher.HashPassword(null!, "Testare120.!")
+
+            };
+
+            var daniel = new ApplicationUser
+            {
+                Id = "c19194ba-4697-4197-9439-258af30d4973",
+                UserName = "dan@test.com",
+                EmailConfirmed = true,
+                NormalizedEmail = "DAN@TEST.COM",
+                Email = "dan@test.com",
+                NormalizedUserName = "DAN@TEST.COM",
+                PasswordHash = hasher.HashPassword(null!, "Testare121.!")
+            };
+
+            var bogdan = new ApplicationUser
+            {
+                Id = "c19194ba-4697-4197-9439-258af30d4974",
+                UserName = "bogdan@test.com",
+                EmailConfirmed = true,
+                NormalizedEmail = "BOGDAN@TEST.COM",
+                Email = "bogdan@test.com",
+                NormalizedUserName = "BOGDAN@TEST.COM",
+                PasswordHash = hasher.HashPassword(null!, "Testare122.!")
+            };
+
+            var andrei = new ApplicationUser
+            {
+                Id = "c19194ba-4697-4197-9439-258af30d4975",
+                UserName = "andrei@test.com",
+                EmailConfirmed = true,
+                NormalizedEmail = "ANDREI@TEST.COM",
+                Email = "andrei@test.com",
+                NormalizedUserName = "ANDREI@TEST.COM",
+                PasswordHash = hasher.HashPassword(null!, "Testare123.!")
+            };
+
+            var maria = new ApplicationUser
+            {
+                Id = "c19194ba-4697-4197-9439-258af30d4976",
+                UserName = "maria@test.com",
+                EmailConfirmed = true,
+                NormalizedEmail = "MARIA@TEST.COM",
+                Email = "maria@test.com",
+                NormalizedUserName = "MARIA@TEST.COM",
+                PasswordHash = hasher.HashPassword(null!, "Testare124.!")
+            };
+
+            var diana = new ApplicationUser
+            {
+                Id = "c19194ba-4697-4197-9439-258af30d4977", // primary key
+                UserName = "diana@test.com",
+                EmailConfirmed = true,
+                NormalizedEmail = "DIANA@TEST.COM",
+                Email = "diana@test.com",
+                NormalizedUserName = "DIANA@TEST.COM",
+                PasswordHash = hasher.HashPassword(null!, "Testare123.!")
+            };
+
+            context.Users.AddRange(admin, daniel, bogdan, andrei, maria, diana);
+
+            context.UserRoles.AddRange(
+                new IdentityUserRole<string> //admin = admin
+                {
+                    RoleId = "c19194ba-4697-4197-9439-258af30d4970",
+                    UserId = "c19194ba-4697-4197-9439-258af30d4972"
+                },
+                 new IdentityUserRole<string> // dan = member
+                 {
+                     RoleId = "c19194ba-4697-4197-9439-258af30d4971",
+                     UserId = "c19194ba-4697-4197-9439-258af30d4973"
+                 },
+                new IdentityUserRole<string> // bogdan=member
+                {
+                    RoleId = "c19194ba-4697-4197-9439-258af30d4971",
+                    UserId = "c19194ba-4697-4197-9439-258af30d4974"
+                },
+                new IdentityUserRole<string> // andrei=member
+                {
+                    RoleId = "c19194ba-4697-4197-9439-258af30d4971",
+                    UserId = "c19194ba-4697-4197-9439-258af30d4975"
+                },
+                new IdentityUserRole<string> // maria = member
+                {
+                    RoleId = "c19194ba-4697-4197-9439-258af30d4971",
+                    UserId = "c19194ba-4697-4197-9439-258af30d4976"
+                },
+                new IdentityUserRole<string> // diana =member
+                {
+                    RoleId = "c19194ba-4697-4197-9439-258af30d4971",
+                    UserId = "c19194ba-4697-4197-9439-258af30d4977"
+                }
+
+        );
+
+            context.SaveChanges();
 
             //Trips
-            
-            var rome= new Trip
+
+            var rome = new Trip
             {
                 Title = "City Break in Rome",
                 Destination = "Rome, Italy",
                 Description = "Four days to explore Rome and eat plenty of pizza, pasta and gelato.",
-                StartDate = new DateTime(2027,5,4),
-                EndDate = new DateTime(2027,5,7),
+                StartDate = new DateTime(2027, 5, 4),
+                EndDate = new DateTime(2027, 5, 7),
                 OrganizerId = daniel.Id
             };
 
@@ -47,8 +157,8 @@ namespace TripPlanner.Data
                 Title = "Weekend in Sibiu",
                 Destination = "Sibiu, Romania",
                 Description = "A weekend exploring the old town and the museums in the city center.",
-                StartDate = new DateTime(2026, 12, 04),
-                EndDate = new DateTime(2026, 12, 06),
+                StartDate = new DateTime(2026, 12, 18),
+                EndDate = new DateTime(2026, 12, 20),
                 OrganizerId = andrei.Id
             };
             sibiu.Participants.Add(daniel);
@@ -58,7 +168,7 @@ namespace TripPlanner.Data
 
             var paris = new Trip
             {
-                Title= "Trip to Paris",
+                Title = "Trip to Paris",
                 Destination = "Paris, France",
                 Description = "Five days in Paris: the Eiffel Tower, the Louvre, Opera Garnier.",
                 StartDate = new DateTime(2027, 02, 27),
@@ -76,8 +186,8 @@ namespace TripPlanner.Data
                 Title = "Visit the ASTRA Village Museum",
                 Description = "An open-air museum with traditional houses",
                 Status = ToDo,
-                StartTime = new DateTime(2026, 12, 5, 11, 0, 0),
-                EndTime = new DateTime(2026, 12, 5, 16, 0, 0),
+                StartTime = new DateTime(2026, 12, 18, 11, 0, 0),
+                EndTime = new DateTime(2026, 12, 18, 16, 0, 0),
                 MediaType = "Image",
                 AssignedUserId = andrei.Id
             };
@@ -92,8 +202,8 @@ namespace TripPlanner.Data
                 Title = "Dinner",
                 Description = "Evening meal at a restaurant on the square.",
                 Status = ToDo,
-                StartTime = new DateTime(2026, 12, 5, 19, 0, 0),
-                EndTime = new DateTime(2026, 12, 5, 21, 0, 0),
+                StartTime = new DateTime(2026, 12, 18, 19, 0, 0),
+                EndTime = new DateTime(2026, 12, 18, 21, 0, 0),
                 MediaType = "Image",
                 AssignedUserId = daniel.Id
             };
@@ -152,7 +262,7 @@ namespace TripPlanner.Data
                 StartTime = new DateTime(2027, 01, 03, 9, 0, 0),
                 EndTime = new DateTime(2027, 01, 20, 18, 0, 0),
                 MediaType = "Image"
-                
+
             };
             var eiffelTickets = new Activity
             {
@@ -214,32 +324,8 @@ namespace TripPlanner.Data
             rome.Activities.Add(restaurants);
             rome.Activities.Add(colosseum);
 
-            db.Trips.AddRange(sibiu, paris, rome);
-            await db.SaveChangesAsync();
+            context.Trips.AddRange(sibiu, paris, rome);
+            context.SaveChanges();
         }
-
-
-      
-
-        private static async Task<IdentityUser> CreateUserAsync(UserManager<IdentityUser> userManager, string email)
-        {
-            var exist = await userManager.FindByEmailAsync(email);
-            if (exist!=null) return exist;
-
-            var user = new IdentityUser
-            {
-                UserName = email,
-                Email = email,
-                EmailConfirmed=true
-
-            };
-            var result = await userManager.CreateAsync(user, "Testare123.!");
-            if (!result.Succeeded)
-                throw new Exception(string.Join("; ", result.Errors.Select(e => e.Description)));
-
-            return user;
-        }
-
-
     }
 }

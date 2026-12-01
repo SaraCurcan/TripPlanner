@@ -4,7 +4,7 @@ using TripPlanner.Models;
 
 namespace TripPlanner.Data
 {
-    public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext(options)
+    public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext<ApplicationUser>(options)
     {
         public DbSet<Trip> Trips { get; set; }
         public DbSet<Activity> Activities { get; set; }
