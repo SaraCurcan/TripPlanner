@@ -13,7 +13,8 @@ namespace TripPlanner.Controllers;
         {
             db = context;
         }
-        
+
+    [HttpGet]
         public async Task<IActionResult> Index()
     {
         if (TempData.ContainsKey("message"))
@@ -29,6 +30,24 @@ namespace TripPlanner.Controllers;
         return View();
     }
 
-       
+
+    [HttpGet]
+    public async Task<IActionResult> Show (int id)
+    {
+        Trip? trip = await db.Trips
+            .Include(t=>t.Participants)
+            .Include(t=>t.Activities)
+                .ThenInclude(a=>a.AssignedUser)
+            .FirstOrDefaultAsync(t=>t.Id==id);
+        if(trip is null)
+        {
+            return NotFound();
+        }
+        return View(trip);
     }
+
+
+    }
+
+
 

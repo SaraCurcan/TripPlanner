@@ -1,0 +1,48 @@
+﻿@model TripPlanner.Models.Trip
+
+@{
+    ViewBag.Title = "Trip details";
+}
+
+<div class="d-flex justify-content-center">
+    <a class="btn btn-outline-success" asp-controller="Trips" asp-action="Index">Back to trips</a>
+</div>
+
+<br />
+
+<div class="card">
+    <div class="card-body">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+
+        <h3 class="card-title alert-success py-3 px-3 rounded-2"><i class="bi bi-tag"></i> @Model.Title</h3>
+            
+        <form method="post" asp-controller="Trips" asp-action="Delete" asp-route-id="@Model.Id">
+            <button class="btn btn-danger" type="submit">Delete trip</button>
+        </form>
+
+        </div>
+
+        <p class="mb-0">
+            <strong>Participants: </strong>
+            @string.Join(", ", Model.Participants.Select(p=>p.UserName?.Split('@')[0]))
+        </p>
+    </div>
+    <hr />
+    
+    <div class="card-body">
+        <h5>Activities</h5>
+        @foreach( var activity in Model.Activities.OrderBy(a => a.StartTime))
+        {
+            <div class="border rounded-2 p-2 mb-2">
+                <strong>@activity.Title</strong>
+                <span class="badge bg-secondary ms-2">@activity.Status</span>
+                <div class="text-muted">
+                    Assigned to: @(activity.AssignedUser?.UserName?.Split('@')[0] ?? "Unassigned")
+                </div>
+            </div>
+
+        }
+    </div>
+
+</div>
