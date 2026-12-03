@@ -46,6 +46,53 @@ namespace TripPlanner.Controllers;
         return View(trip);
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id)
+    {
+        Trip? trip = await db.Trips.FindAsync(id);
+        if (trip is null)
+        {
+            return NotFound();
+        }
+        return View(trip);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Edit(int id, Trip requestTrip)
+    {
+        Trip? trip = await db.Trips.FindAsync(id);
+        if (trip is null)
+        {
+            return NotFound();
+        }
+        requestTrip.Id = id;
+
+        if (requestTrip.StartDate.HasValue && requestTrip.EndDate.HasValue
+            && requestTrip.EndDate < requestTrip.StartDate)
+        {
+            ModelState.AddModelError("EndDate", "The end date cannot be before the start date");
+        }
+
+        if (ModelState.IsValid)
+        {
+            trip.Title = requestTrip.Title;
+            trip.Destination = requestTrip.Destination;
+            trip.Description = requestTrip.Description;
+            trip.StartDate = requestTrip.StartDate;
+            trip.EndDate = requestTrip.EndDate;
+
+            await db.SaveChangesAsync();
+            TempData["message"] = "Successfully modified";
+            return RedirectToAction("Index");
+        }
+        else
+        {
+            return View(requestTrip);
+        }
+
+    }
+
+  
 
     }
 
