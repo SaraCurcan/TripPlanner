@@ -1,0 +1,32 @@
+﻿@{
+    ViewBag.Title = "Trips";
+}
+<h2 class="text-center">Itineraries</h2>
+<br />
+
+@if (ViewBag.Message != null)
+{
+    <h2 class="alert alert-success p-3 rounded-3 text-center mb-5">@ViewBag.Message</h2>
+}
+
+@foreach( var trip in ViewBag.Trips)
+{
+    <div class="card">
+        <div class="card-body d-flex justify-content-between align-items-center">
+
+            <div>
+                <h4 class="card-title mb-1"><i class="bi bi-geo-alt"></i> @trip.Title</h4>
+                <p class="mb-1"><strong>Destination:</strong> @trip.Destination</p>
+                <p class="mb-1">@trip.Description</p>
+
+                <p class="mb-0 text-muted">
+                    @trip.StartDate?.ToString("dd.MM.yyyy") – @trip.EndDate?.ToString("dd.MM.yyyy")
+                    · Organizer: @(trip.Organizer?.UserName is string name ? name.Split('@')[0] : "")
+                </p>
+            </div>
+            <a class="btn btn-success" asp-controller="Trips" asp-action="Show" asp-route-id="@trip.Id">Show trip</a>
+        </div>
+
+    </div>
+    <br />
+}
