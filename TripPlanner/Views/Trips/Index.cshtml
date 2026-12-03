@@ -27,8 +27,11 @@
 
             <div class="d-flex flex-column gap-2 style="min-width: 130px;"">
             <a class="btn btn-success" asp-controller="Trips" asp-action="Show" asp-route-id="@trip.Id">Show trip</a>
-
-            <a class="btn btn-outline-success" asp-controller="Trips" asp-action="Edit" asp-route-id="@trip.Id">Edit</a>
+            
+                @if (trip.OrganizerId == ViewBag.CurrentUserId || ViewBag.IsAdmin)
+                {
+                    <a class="btn btn-outline-success" asp-controller="Trips" asp-action="Edit" asp-route-id="@trip.Id">Edit</a>
+                }    
             </div>
         
         </div>

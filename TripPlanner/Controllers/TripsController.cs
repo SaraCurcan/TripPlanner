@@ -1,18 +1,29 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using TripPlanner.Models;
 using TripPlanner.Data;
+using TripPlanner.Models;
 
 
 namespace TripPlanner.Controllers;
-    public class TripsController : Controller
+
+[Authorize(Roles = "Admin,Member")]
+public class TripsController : Controller
     {
     private readonly ApplicationDbContext db;
+    private readonly UserManager<ApplicationUser> _userManager;
 
-        public TripsController(ApplicationDbContext context)
-        {
-            db = context;
-        }
+        public TripsController(
+     ApplicationDbContext context,
+     UserManager<ApplicationUser> userManager
+   
+     )
+    {
+        db = context;
+        _userManager = userManager;
+     
+    }
 
     [HttpGet]
         public async Task<IActionResult> Index()
@@ -27,9 +38,10 @@ namespace TripPlanner.Controllers;
                            select trip).ToListAsync();
 
         ViewBag.Trips= trips;
+        ViewBag.CurrentUserId = _userManager.GetUserId(User);
+        ViewBag.IsAdmin = User.IsInRole("Admin");
         return View();
     }
-
 
     [HttpGet]
     public async Task<IActionResult> Show (int id)
@@ -43,9 +55,12 @@ namespace TripPlanner.Controllers;
         {
             return NotFound();
         }
+        ViewBag.CurrentUserId = _userManager.GetUserId(User);
+        ViewBag.IsAdmin = User.IsInRole("Admin");
         return View(trip);
     }
 
+   
     [HttpGet]
     public async Task<IActionResult> Edit(int id)
     {
@@ -54,9 +69,18 @@ namespace TripPlanner.Controllers;
         {
             return NotFound();
         }
+        var currUserId = _userManager.GetUserId(User);
+        if (trip.OrganizerId != currUserId && !User.IsInRole("Admin"))
+        {
+            TempData["message"] = "You do not have permission to modify this trip";
+            TempData["messageType"] = "alert-danger";
+            return RedirectToAction("Index");
+
+        }
         return View(trip);
     }
 
+  
     [HttpPost]
     public async Task<IActionResult> Edit(int id, Trip requestTrip)
     {
@@ -64,6 +88,15 @@ namespace TripPlanner.Controllers;
         if (trip is null)
         {
             return NotFound();
+        }
+
+        var currUserId = _userManager.GetUserId(User);
+        if (trip.OrganizerId != currUserId && !User.IsInRole("Admin"))
+        {
+            TempData["message"] = "You do not have permission to modify this trip";
+            TempData["messageType"] = "alert-danger";
+            return RedirectToAction("Index");
+
         }
         requestTrip.Id = id;
 
@@ -97,9 +130,11 @@ namespace TripPlanner.Controllers;
     {
         return View();
     }
+    
     [HttpPost]
     public async Task<IActionResult> New(Trip trip)
     {
+        trip.OrganizerId = _userManager.GetUserId(User);
 
         if (trip.StartDate.HasValue && trip.EndDate.HasValue
             && trip.EndDate < trip.StartDate)
@@ -128,6 +163,16 @@ namespace TripPlanner.Controllers;
         {
             return NotFound();
         }
+
+        var currUserId = _userManager.GetUserId(User);
+        if (trip.OrganizerId != currUserId && !User.IsInRole("Admin"))
+        {
+            TempData["message"] = "You do not have permission to delete this trip";
+            TempData["messageType"] = "alert-danger";
+            return RedirectToAction("Index");
+
+        }
+
         db.Trips.Remove(trip);
         await db.SaveChangesAsync();
         TempData["message"] = "Trip was deleted";
