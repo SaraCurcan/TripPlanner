@@ -8,22 +8,22 @@ namespace TripPlanner.Models;
         [Key]
         public int Id { get; set; }
 
-        [Required(ErrorMessage = "The title is required")]
+        [Required(ErrorMessage = "Title is required")]
         [StringLength(100, ErrorMessage="Title maximum length is 100 characters")]
         public string Title { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "The destination is required")]
+        [Required(ErrorMessage = "Destination is required")]
         [StringLength(100, ErrorMessage = "The destination cannot have more than 100 characters")]
         public string Destination { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "The description is required")]
+        [Required(ErrorMessage = "Description is required")]
         [StringLength(1000, ErrorMessage = "The description cannot have more than 1000 characters")]
         public string Description { get; set; } = string.Empty;
 
-        [Required(ErrorMessage= "The start date is required")]
+        [Required(ErrorMessage= "Start date is required")]
         [FutureDateValidations(ErrorMessage = "The trip cannot start in the past")]
         public DateTime? StartDate { get; set; }
-        [Required(ErrorMessage = "The end date is required")]
+        [Required(ErrorMessage = "End date is required")]
         public DateTime? EndDate { get; set; }
         public string? OrganizerId { get; set; }
 

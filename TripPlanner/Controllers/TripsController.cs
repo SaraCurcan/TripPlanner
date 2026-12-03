@@ -100,6 +100,13 @@ namespace TripPlanner.Controllers;
     [HttpPost]
     public async Task<IActionResult> New(Trip trip)
     {
+
+        if (trip.StartDate.HasValue && trip.EndDate.HasValue
+            && trip.EndDate < trip.StartDate)
+        {
+            ModelState.AddModelError("EndDate", "The end date cannot be before the start date");
+        }
+
         if (ModelState.IsValid)
         {
             db.Trips.Add(trip);
