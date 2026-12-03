@@ -1,0 +1,56 @@
+﻿@model TripPlanner.Models.Trip
+
+@{
+    ViewBag.Title = "New trip";
+}
+<h2 class="text-center mt-5">New trip</h2>
+<br />
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-6 offset-3">
+
+            <form method="post" asp-controller="Trips" asp-action="New">
+
+                <div class="form-group">
+                    <label asp-for="Title" class="form-label">Title</label>
+                    <br />
+                    <input asp-for="Title" class="form-control" />
+                    <br /><br />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Destination" class="form-label">Destination</label>
+                    <br />
+                    <input asp-for="Destination" class="form-control" />
+                    <br /><br />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Description" class="form-label">Description</label>
+                    <br />
+                    <input asp-for="Description" class="form-control" />
+                    <br /><br />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="StartDate" class="form-label">Start Date</label>
+                    <br />
+                    <input asp-for="StartDate" class="form-control" />
+                    <br /><br />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="EndDate" class="form-label">End Date</label>
+                    <br />
+                    <input asp-for="EndDate" class="form-control" />
+                    <br /><br />
+                </div>
+
+                <button class="btn btn-success" type="submit">Add trip</button>
+
+            </form>
+
+        </div>
+    </div>
+</div>

@@ -92,7 +92,41 @@ namespace TripPlanner.Controllers;
 
     }
 
-  
+    [HttpGet]
+    public IActionResult New()
+    {
+        return View();
+    }
+    [HttpPost]
+    public async Task<IActionResult> New(Trip trip)
+    {
+        if (ModelState.IsValid)
+        {
+            db.Trips.Add(trip);
+            await db.SaveChangesAsync();
+            TempData["message"] = "New trip was created";
+            return RedirectToAction("Index");
+        }
+        else
+        {
+            return View(trip);
+        }
+    }
+
+    [HttpPost]
+     public async Task<IActionResult> Delete(int id)
+    {
+        Trip? trip = await db.Trips.FindAsync(id);
+        if(trip is null)
+        {
+            return NotFound();
+        }
+        db.Trips.Remove(trip);
+        await db.SaveChangesAsync();
+        TempData["message"] = "Trip was deleted";
+        return RedirectToAction("Index");
+    }
+
 
     }
 
