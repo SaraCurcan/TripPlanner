@@ -134,3 +134,65 @@ body {
     background-color: #eaf2f8;
     color: #547e9e;
 }
+
+.tp-form-card {
+    background-color: #ffffff;
+    border: 1px solid #eceae4;
+    border-radius: 20px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.04);
+}
+
+.tp-icon-badge {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background-color: #e8f1eb;
+    color: #4f735c;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+}
+
+.tp-btn-sage {
+    background-color: #6d8f79;
+    border-color: #6d8f79;
+    color: #ffffff;
+    border-radius: 50px;
+    padding: 0.55rem 1.5rem;
+    font-weight: 500;
+    transition: background-color 0.2s ease;
+}
+
+    .tp-btn-sage:hover {
+        background-color: #5b7b66;
+        border-color: #5b7b66;
+        color: #ffffff;
+    }
+
+.tp-btn-outline {
+    border: 1px solid #d5d3cc;
+    color: #4a4d4b;
+    background-color: #ffffff;
+    border-radius: 50px;
+    padding: 0.55rem 1.4rem;
+    font-weight: 500;
+}
+
+    .tp-btn-outline:hover {
+        background-color: #f4f3ef;
+        color: #2b2d2f;
+    }
+
+.tp-input {
+    border-radius: 12px;
+    border: 1px solid #e2e0d8;
+    padding: 0.65rem 0.9rem;
+    background-color: #fcfcfa;
+}
+
+    .tp-input:focus {
+        border-color: #6d8f79;
+        box-shadow: 0 0 0 0.2rem rgba(109, 143, 121, 0.18);
+        background-color: #ffffff;
+    }

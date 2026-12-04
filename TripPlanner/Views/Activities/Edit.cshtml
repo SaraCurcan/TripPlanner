@@ -1,0 +1,99 @@
+﻿@model TripPlanner.Models.Activity
+
+@{
+    ViewBag.Title = "Edit Activity";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-md-9">
+            <div class="tp-form-card p-4 p-md-5">
+
+                <div class="text-center mb-4">
+                    <div class="tp-icon-badge mb-3" style="background-color: #f7ebe4; color: #b86843;">
+                        <i class="bi bi-pencil-square"></i>
+                    </div>
+                    <h2 class="fw-bold mb-1" style="color: #2b2d2f;">Edit activity</h2>
+                    <p class="text-muted mb-0">Update the schedule, details, or attached media.</p>
+                </div>
+
+                <form enctype="multipart/form-data" method="post" asp-controller="Activities" asp-action="Edit" asp-route-id="@Model.Id">
+                    <div asp-validation-summary="All" class="text-danger small mb-3"></div>
+                    <input type="hidden" asp-for="TripId" />
+
+                    <div class="mb-3">
+                        <label asp-for="Title" class="form-label fw-semibold small text-muted">Activity Title</label>
+                        <input asp-for="Title" class="form-control tp-input" />
+                        <span asp-validation-for="Title" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label fw-semibold small text-muted">Description</label>
+                        <textarea asp-for="Description" class="form-control tp-input" rows="3"></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Status" class="form-label fw-semibold small text-muted">Status</label>
+                        <select asp-for="Status" class="form-select tp-input">
+                            <option value="Not Started">Not Started</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                        <span asp-validation-for="Status" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="StartTime" class="form-label fw-semibold small text-muted">Start Date & Time</label>
+                            <input asp-for="StartTime" type="datetime-local" class="form-control tp-input" />
+                            <span asp-validation-for="StartTime" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="EndTime" class="form-label fw-semibold small text-muted">End Date & Time</label>
+                            <input asp-for="EndTime" type="datetime-local" class="form-control tp-input" />
+                            <span asp-validation-for="EndTime" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-4 mb-4" style="background-color: #f8f7f3; border: 1px dashed #d8d5cc;">
+                        <p class="fw-semibold small mb-2" style="color: #4f735c;">
+                            <i class="bi bi-image me-1"></i> Media (Optional)
+                        </p>
+
+                        @if (!string.IsNullOrEmpty(Model.MediaPath))
+                        {
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" name="removeMedia" value="true" id="removeMedia" />
+                                <label class="form-check-label text-danger small fw-semibold" for="removeMedia">
+                                    Remove current photo / video link
+                                </label>
+                            </div>
+                        }
+
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">Replace Image or Video</label>
+                            <input type="file" name="mediaFile" class="form-control tp-input" />
+                            <span asp-validation-for="MediaPath" class="text-danger small"></span>
+                        </div>
+
+                        <div>
+                            <label class="form-label small text-muted">Or Replace with Video Link (YouTube / Vimeo)</label>
+                            <input type="text" name="embedUrl" class="form-control tp-input" placeholder="https://www.youtube.com/watch?v=..." />
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center pt-2">
+                        <a class="btn tp-btn-outline" asp-controller="Trips" asp-action="Show" asp-route-id="@Model.TripId">
+                            <i class="bi bi-arrow-left me-1"></i> Cancel
+                        </a>
+                        <button class="btn tp-btn-sage" type="submit">
+                            <i class="bi bi-check-circle me-1"></i> Save Changes
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>

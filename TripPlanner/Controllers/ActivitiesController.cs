@@ -1,0 +1,293 @@
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using TripPlanner.Data;
+using TripPlanner.Models;
+
+namespace TripPlanner.Controllers;
+[Authorize(Roles = "Admin,Member")]
+public class ActivitiesController : Controller
+{
+    private readonly ApplicationDbContext db;
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IWebHostEnvironment _env;
+
+    public ActivitiesController(
+     ApplicationDbContext context,
+     UserManager<ApplicationUser> userManager,
+     IWebHostEnvironment env)
+    {
+        db = context;
+        _userManager = userManager;
+        _env = env;
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> New(int tripId)
+    {
+        var trip = await db.Trips.FindAsync(tripId);
+        if (trip is null)
+        {
+            return NotFound();
+        }
+        var currentUser = _userManager.GetUserId(User);
+        if(trip.OrganizerId!=currentUser && !User.IsInRole("Admin"))
+        {
+            TempData["message"] = "You do not have permission to add activities to this trip";
+            TempData["messageType"] = "alert-danger";
+            return RedirectToAction("Show", "Trips", new { id = tripId });
+        }
+        var activity = new Activity { TripId = tripId };
+        return View(activity);
+    }
+    [HttpPost]
+    public async Task<IActionResult> New(Activity activity, IFormFile? mediaFile, string? embedUrl)
+    {
+        var trip = await db.Trips.FindAsync(activity.TripId);
+        if (trip is null)
+        {
+            return NotFound();
+        }
+        var currentUser = _userManager.GetUserId(User);
+        if (trip.OrganizerId != currentUser && !User.IsInRole("Admin"))
+        {
+            TempData["message"] = "You do not have permission to add activities to this trip";
+            TempData["messageType"] = "alert-danger";
+            return RedirectToAction("Show", "Trips", new { id = activity.TripId });
+        }
+
+        if(mediaFile != null && mediaFile.Length > 0)
+        {
+            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif", ".mp4", ".mov" };
+            var fileExtension = Path.GetExtension(mediaFile.FileName).ToLowerInvariant();
+
+            if (!allowedExtensions.Contains(fileExtension))
+            {
+                ModelState.AddModelError("MediaPath", "File needs to be an image (jpg, jpeg, png, gif) or a video (mp4, mov).");
+                return View(activity);
+            }
+
+            if (mediaFile.Length > 10 * 1024 * 1024)
+            {
+                ModelState.AddModelError("MediaPath", "File has to be smaller than 10 MB.");
+                return View(activity);
+            }
+
+            var fileName = Guid.NewGuid().ToString() + fileExtension;
+            var imagesFolder = Path.Combine(_env.WebRootPath, "images");
+            Directory.CreateDirectory(imagesFolder);
+
+            var storagePath = Path.Combine(imagesFolder, fileName);
+            var databaseFileName = "/images/" + fileName;
+
+            using (var fileStream = new FileStream(storagePath, FileMode.Create))
+            {
+                await mediaFile.CopyToAsync(fileStream);
+            }
+
+            ModelState.Remove(nameof(activity.MediaPath));
+            activity.MediaPath = databaseFileName;
+        }
+        else if (!string.IsNullOrWhiteSpace(embedUrl))
+        {
+            if (embedUrl.Contains("youtube.com/watch?v="))
+            {
+                activity.MediaPath = embedUrl.Replace("youtube.com/watch?v=", "youtube.com/embed/");
+            }
+            else if (embedUrl.Contains("youtu.be/"))
+            {
+                var videoId = embedUrl.Split("youtu.be/").Last().Split('?').First();
+                activity.MediaPath = $"https://www.youtube.com/embed/{videoId}";
+            }
+            else
+            {
+                activity.MediaPath = embedUrl;
+            }
+
+            ModelState.Remove(nameof(activity.MediaPath));
+        }
+
+        ModelState.Remove("Trip");
+
+        if (activity.EndTime <= activity.StartTime)
+        {
+            ModelState.AddModelError("EndTime", "The end date must be after the start date");
+        }
+        
+        if (TryValidateModel(activity) && ModelState.IsValid)
+        {
+            db.Activities.Add(activity);
+            await db.SaveChangesAsync();
+            TempData["message"] = "New activity was created";
+            TempData["messageType"] = "alert-success";
+            return RedirectToAction("Show", "Trips", new { id = activity.TripId });
+        }
+        return View(activity);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var activity = await db.Activities
+            .Include(a => a.Trip)
+            .FirstOrDefaultAsync(a => a.Id == id);
+
+        if(activity is null || activity.Trip is null)
+        {
+            return NotFound();
+        }
+
+        var currentUser = _userManager.GetUserId(User);
+        if (activity.Trip.OrganizerId != currentUser && !User.IsInRole("Admin"))
+        {
+            TempData["message"] = "You do not have permission to add activities to this trip";
+            TempData["messageType"] = "alert-danger";
+            return RedirectToAction("Show", "Trips", new { id = activity.TripId });
+        }
+
+        return View(activity);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Edit(int id, Activity reqActivity, IFormFile? mediaFile, string? embedUrl, bool removeMedia = false)
+    {
+        var activity = await db.Activities
+            .Include(a => a.Trip)
+            .FirstOrDefaultAsync(a => a.Id == id);
+
+        if (activity is null || activity.Trip is null)
+        {
+            return NotFound();
+        }
+
+        var currentUser = _userManager.GetUserId(User);
+        if (activity.Trip.OrganizerId != currentUser && !User.IsInRole("Admin"))
+        {
+            TempData["message"] = "You do not have permission to add activities to this trip";
+            TempData["messageType"] = "alert-danger";
+            return RedirectToAction("Show", "Trips", new { id = activity.TripId });
+        }
+
+        if (removeMedia)
+        { 
+            if (!string.IsNullOrEmpty(activity.MediaPath) && activity.MediaPath.StartsWith("/images/"))
+            {
+                var oldFilePath = Path.Combine(_env.WebRootPath, activity.MediaPath.TrimStart('/'));
+                if (System.IO.File.Exists(oldFilePath))
+                {
+                    System.IO.File.Delete(oldFilePath);
+                }
+            }
+
+            activity.MediaPath = null;
+        }
+        else if (mediaFile != null && mediaFile.Length > 0)
+        {
+            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif", ".mp4", ".mov" };
+            var fileExtension = Path.GetExtension(mediaFile.FileName).ToLowerInvariant();
+
+            if (!allowedExtensions.Contains(fileExtension))
+            {
+                ModelState.AddModelError("MediaPath", "File needs to be an image (jpg, jpeg, png, gif) or a video (mp4, mov).");
+                return View(activity);
+            }
+
+            if (mediaFile.Length > 10 * 1024 * 1024)
+            {
+                ModelState.AddModelError("MediaPath", "File has to be smaller than 10 MB.");
+                return View(activity);
+            }
+
+            var fileName = Guid.NewGuid().ToString() + fileExtension;
+            var imagesFolder = Path.Combine(_env.WebRootPath, "images");
+            Directory.CreateDirectory(imagesFolder);
+
+            var storagePath = Path.Combine(imagesFolder, fileName);
+            var databaseFileName = "/images/" + fileName;
+
+            using (var fileStream = new FileStream(storagePath, FileMode.Create))
+            {
+                await mediaFile.CopyToAsync(fileStream);
+            }
+
+            ModelState.Remove(nameof(activity.MediaPath));
+            activity.MediaPath = databaseFileName;
+        }
+        else if (!string.IsNullOrWhiteSpace(embedUrl))
+        {
+            if (embedUrl.Contains("youtube.com/watch?v="))
+            {
+                activity.MediaPath = embedUrl.Replace("youtube.com/watch?v=", "youtube.com/embed/");
+            }
+            else if (embedUrl.Contains("youtu.be/"))
+            {
+                var videoId = embedUrl.Split("youtu.be/").Last().Split('?').First();
+                activity.MediaPath = $"https://www.youtube.com/embed/{videoId}";
+            }
+            else
+            {
+                activity.MediaPath = embedUrl;
+            }
+
+            ModelState.Remove(nameof(activity.MediaPath));
+        }
+
+        ModelState.Remove("Trip");
+        ModelState.Remove(nameof(reqActivity.MediaPath));
+
+        if (reqActivity.EndTime <= reqActivity.StartTime)
+        {
+            ModelState.AddModelError("EndTime", "The end date must be after the start date");
+        }
+
+        if (ModelState.IsValid)
+        {
+            activity.Title = reqActivity.Title;
+            activity.Description = reqActivity.Description;
+            activity.Status = reqActivity.Status;
+            activity.StartTime = reqActivity.StartTime;
+            activity.EndTime = reqActivity.EndTime;
+
+            await db.SaveChangesAsync();
+            TempData["message"] = "Activity was successfully modified";
+            TempData["messageType"] = "alert-success";
+            return RedirectToAction("Show", "Trips", new { id = activity.TripId });
+        }
+
+        reqActivity.Id = id;
+        reqActivity.TripId = activity.TripId;
+        return View(reqActivity);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var activity = await db.Activities
+            .Include(a => a.Trip)
+            .FirstOrDefaultAsync(a => a.Id == id);
+
+        if (activity is null || activity.Trip is null)
+        {
+            return NotFound();
+        }
+
+        int tripId = activity.TripId;
+
+        var currUserId = _userManager.GetUserId(User);
+        if (activity.Trip.OrganizerId != currUserId && !User.IsInRole("Admin"))
+        {
+            TempData["message"] = "You do not have permission to delete this activity";
+            TempData["messageType"] = "alert-danger";
+            return RedirectToAction("Show", "Trips", new { id = tripId });
+        }
+
+        db.Activities.Remove(activity);
+        await db.SaveChangesAsync();
+        TempData["message"] = "Activity was deleted";
+        TempData["messageType"] = "alert-success";
+        return RedirectToAction("Show", "Trips", new { id = tripId });
+    }
+
+}
+
