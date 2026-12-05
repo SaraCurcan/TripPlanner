@@ -125,6 +125,24 @@ public class ActivitiesController : Controller
         }
         return View(activity);
     }
+    [HttpGet]
+    public async Task<IActionResult> Show(int id)
+    {
+        var activity = await db.Activities
+            .Include(a => a.Trip)
+            .Include(a => a.AssignedUser)
+            .FirstOrDefaultAsync(a=>a.Id==id);
+
+        if (activity is null || activity.Trip is null)
+        {
+            return NotFound();
+        }
+
+        ViewBag.CurrentUserId = _userManager.GetUserId(User);
+        ViewBag.IsAdmin = User.IsInRole("Admin");
+        return View(activity);
+
+    }
 
     [HttpGet]
     public async Task<IActionResult> Edit(int id)
@@ -252,7 +270,7 @@ public class ActivitiesController : Controller
             await db.SaveChangesAsync();
             TempData["message"] = "Activity was successfully modified";
             TempData["messageType"] = "alert-success";
-            return RedirectToAction("Show", "Trips", new { id = activity.TripId });
+            return RedirectToAction("Show", new { id = activity.Id });
         }
 
         reqActivity.Id = id;
