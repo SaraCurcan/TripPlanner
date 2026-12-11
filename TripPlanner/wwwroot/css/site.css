@@ -196,3 +196,38 @@ body {
         box-shadow: 0 0 0 0.2rem rgba(109, 143, 121, 0.18);
         background-color: #ffffff;
     }
+
+.trip-pill {
+    background-color: #dbeaf5;
+    color: #2b4a5f;
+    border-radius: 999px;
+    padding: 0.15rem 0.75rem;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.organizer-pill {
+    background-color: #f3ede2;
+    color: #3d352e;
+}
+
+.btn-primary {
+    --bs-btn-bg: #2b4a5f;
+    --bs-btn-border-color: #2b4a5f;
+    --bs-btn-hover-bg: #223b4c;
+    --bs-btn-hover-border-color: #223b4c;
+    --bs-btn-active-bg: #1b2f3d;
+    --bs-btn-active-border-color: #1b2f3d;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: #2b4a5f;
+    --bs-btn-border-color: #cfd8dc;
+    --bs-btn-hover-bg: #2b4a5f;
+    --bs-btn-hover-border-color: #2b4a5f;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: #2b4a5f;
+    --bs-btn-active-border-color: #2b4a5f;
+}

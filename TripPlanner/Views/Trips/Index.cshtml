@@ -1,7 +1,12 @@
 ﻿@{
     ViewBag.Title = "Trips";
 }
-<h2 class="text-center">Itineraries</h2>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="text-start">Itineraries</h2>
+    <a class="btn btn-primary me-4" asp-controller="Trips" asp-action="New">+ Add a trip</a>
+</div>
+
 <br />
 
 @if (ViewBag.Message != null)
@@ -15,23 +20,20 @@
         <div class="card-body d-flex justify-content-between align-items-center">
 
             <div>
-                <h4 class="card-title mb-1"><i class="bi bi-geo-alt"></i> @trip.Title</h4>
-                <p class="mb-1"><strong>Destination:</strong> @trip.Destination</p>
-                <p class="mb-1">@trip.Description</p>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="trip-pill"><i class="bi bi-geo-alt"></i>@trip.Destination</span>
+                    <span class="text-muted small">
+                        @trip.StartDate?.ToString("dd.MM.yyyy")– @trip.EndDate?.ToString("dd.MM.yyyy")
+                    </span>
+                </div>
 
-                <p class="mb-0 text-muted">
-                    @trip.StartDate?.ToString("dd.MM.yyyy") – @trip.EndDate?.ToString("dd.MM.yyyy")
-                    · Organizer: @(trip.Organizer?.UserName is string name ? name.Split('@')[0] : "")
-                </p>
+                <h4 class="card-title mb-1"> @trip.Title</h4>
+                <p class="mb-1">@trip.Description</p>
             </div>
 
-            <div class="d-flex flex-column gap-2 style="min-width: 130px;"">
-            <a class="btn btn-success" asp-controller="Trips" asp-action="Show" asp-route-id="@trip.Id">Show trip</a>
-            
-                @if (trip.OrganizerId == ViewBag.CurrentUserId || ViewBag.IsAdmin)
-                {
-                    <a class="btn btn-outline-success" asp-controller="Trips" asp-action="Edit" asp-route-id="@trip.Id">Edit</a>
-                }    
+            <div class="d-flex flex-column gap-2" style="min-width: 130px;">
+            <a class="btn btn-primary" asp-controller="Trips" asp-action="Show" asp-route-id="@trip.Id">Show trip</a>
+           
             </div>
         
         </div>

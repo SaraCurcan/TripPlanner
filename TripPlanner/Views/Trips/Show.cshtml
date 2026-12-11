@@ -5,7 +5,7 @@
 }
 
 <div class="d-flex justify-content-center">
-    <a class="btn btn-outline-success" asp-controller="Trips" asp-action="Index">Back to trips</a>
+    <a class="btn btn-outline-primary" asp-controller="Trips" asp-action="Index">Back to trips</a>
 </div>
 
 <br />
@@ -22,24 +22,58 @@
 
         <div class="d-flex justify-content-between align-items-center mb-3">
 
-            <h3 class="card-title alert-success py-3 px-3 rounded-2"><i class="bi bi-tag"></i> @Model.Title</h3>
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="trip-pill"><i class="bi bi-geo-alt"></i>@Model.Destination</span>
+                <span class="text-muted small">
+                    @Model.StartDate?.ToString("dd.MM.yyyy")– @Model.EndDate?.ToString("dd.MM.yyyy")
+                </span>
+            </div>
 
+        
+        </div>
             @if (Model.OrganizerId == ViewBag.CurrentUserId || ViewBag.IsAdmin)
             {
-                <form method="post" asp-controller="Trips" asp-action="Delete" asp-route-id="@Model.Id">
-                    <button class="btn btn-danger" type="submit">Delete trip</button>
-                </form>
+                <div class="d-flex gap-2">
+                    <a class="btn btn-outline-primary" asp-controller="Trips" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+
+                    <form method="post" asp-controller="Trips" asp-action="Delete" asp-route-id="@Model.Id">
+                        <button class="btn btn-outline-danger" type="submit">Delete trip</button>
+                    </form>
+                </div>
             }
+           
+      </div>
+        <h4 class="card-title mb-1">@Model.Title</h4>
+        <br />
+        <hr style="border-color: #e2e8f0; opacity: 0.6;" />
+
+        <div class="d-flex justify-content-between align-items-start gap-3">
+        
+            <div class="d-flex align-items-center gap-2">
+                <span class="text-muted">Organizer:</span>
+                <span class="trip-pill organizer-pill">
+                    <i class="bi bi-person"></i> @(Model.Organizer?.UserName?.Split('@')[0] ?? "Unknown")
+                </span>
+            </div>
+            
+            <div class="d-flex align-items-center flex-wrap gap-2">
+                <span class="text-muted">Participants:</span>
+                @foreach (var p in Model.Participants.Where(p=>p.Id != Model.OrganizerId))
+                {
+                    <span class="trip-pill">@p.UserName?.Split('@')[0]</span>
+                }
+            </div>
 
         </div>
-
-        <p class="mb-0">
-            <strong>Participants: </strong>
-            @string.Join(", ", Model.Participants.Select(p => p.UserName?.Split('@')[0]))
-        </p>
     </div>
-    <hr />
+   
+</div>
 
+<br />
+<br />
+
+<div class="card">
     <div class="card-body">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h5 class="mb-0">Activities</h5>
@@ -69,5 +103,4 @@
             </div>
         }
     </div>
-
 </div>
