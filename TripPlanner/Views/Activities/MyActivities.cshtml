@@ -1,0 +1,53 @@
+﻿@model IEnumerable<TripPlanner.Models.Activity>
+
+@{
+    ViewBag.Title = "My Activities";
+}
+
+<div class="my-4">
+    <h2 class="fw-bold mb-4">My Assigned Activities</h2>
+
+    @if (!Model.Any())
+    {
+        <div class="card step-card shadow-sm p-4 text-center">
+            <p class="text-muted mb-0">You don't have any activities assigned to you yet.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var act in Model)
+            {
+                <div class="col-md-6">
+                    <div class="card step-card shadow-sm p-4 h-100">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="fw-bold mb-0">@act.Title</h5>
+                            <span class="badge bg-pale-sage rounded-pill px-3 py-2">@act.Status</span>
+                        </div>
+
+                        <p class="text-muted small mb-2">
+                            <i class="bi bi-geo-alt me-1"></i>
+                            <strong>Trip:</strong> @act.Trip?.Title
+                        </p>
+
+                        <p class="text-muted small mb-3">
+                            <i class="bi bi-clock me-1"></i>
+                            @act.StartTime?.ToString("dd.MM.yyyy HH:mm") – @act.EndTime?.ToString("dd.MM.yyyy HH:mm")
+                        </p>
+
+                        <div class="d-flex gap-2 mt-auto">
+                            <a class="btn btn-outline-sage btn-sm rounded-pill px-3"
+                               asp-controller="Activities" asp-action="Show" asp-route-id="@act.Id">
+                                View Details
+                            </a>
+                            <a class="btn btn-sage btn-sm rounded-pill px-3"
+                               asp-controller="Activities" asp-action="Edit" asp-route-id="@act.Id">
+                                Update Status
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -9,7 +9,7 @@
 
 <div class="container">
     <div class="row">
-        <div class="col-6 offset-3">
+        <div class="col-md-6 offset-md-3">
             <form enctype="multipart/form-data" method="post" asp-controller="Activities" asp-action="New">
                 <div asp-validation-summary="All" class="text-danger"></div>
                 <input type="hidden" asp-for="TripId" />
@@ -27,11 +27,26 @@
                 </div>
 
                 <div class="mb-3">
+                    <label asp-for="AssignedUserId" class="form-label">Assign to Participant</label>
+                    <select asp-for="AssignedUserId" class="form-select">
+                        <option value="">-- Unassigned --</option>
+                        @if (ViewBag.Participants != null)
+                        {
+                            foreach (var participant in ViewBag.Participants)
+                            {
+                                <option value="@participant.Id">@participant.UserName</option>
+                            }
+                        }
+                    </select>
+                    <span asp-validation-for="AssignedUserId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
                     <label asp-for="Status" class="form-label">Status</label>
                     <select asp-for="Status" class="form-select">
-                        <option value="Not Started">Not Started</option>
+                        <option value="To Do">To Do</option>
                         <option value="In Progress">In Progress</option>
-                        <option value="Completed">Completed</option>
+                        <option value="Done">Done</option>
                     </select>
                     <span asp-validation-for="Status" class="text-danger"></span>
                 </div>
@@ -61,7 +76,7 @@
 
                 <div class="d-flex justify-content-between mt-4">
                     <a class="btn btn-outline-secondary" asp-controller="Trips" asp-action="Show" asp-route-id="@Model.TripId">Cancel</a>
-                    <button class="btn btn-success" type="submit">Add Activity</button>
+                    <button class="btn btn-sage" type="submit">Add Activity</button>
                 </div>
             </form>
         </div>

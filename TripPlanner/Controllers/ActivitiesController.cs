@@ -24,40 +24,65 @@ public class ActivitiesController : Controller
     }
 
     [HttpGet]
+    public async Task<IActionResult> MyActivities()
+    {
+        var currentUserId = _userManager.GetUserId(User);
+
+        var myActivities = await db.Activities
+            .Include(a => a.Trip)
+            .Where(a => a.AssignedUserId == currentUserId)
+            .OrderBy(a => a.StartTime)
+            .ToListAsync();
+
+        return View(myActivities);
+    }
+
+    [HttpGet]
     public async Task<IActionResult> New(int tripId)
     {
-        var trip = await db.Trips.FindAsync(tripId);
+        var trip = await db.Trips
+            .Include(t => t.Participants)
+            .FirstOrDefaultAsync(t => t.Id == tripId);
+
         if (trip is null)
         {
             return NotFound();
         }
-        var currentUser = _userManager.GetUserId(User);
-        if(trip.OrganizerId!=currentUser && !User.IsInRole("Admin"))
+
+        if (!IsTripOrganizer(trip))
         {
             TempData["message"] = "You do not have permission to add activities to this trip";
             TempData["messageType"] = "alert-danger";
             return RedirectToAction("Show", "Trips", new { id = tripId });
         }
+
+        ViewBag.Participants = trip.Participants;
         var activity = new Activity { TripId = tripId };
         return View(activity);
     }
+
     [HttpPost]
     public async Task<IActionResult> New(Activity activity, IFormFile? mediaFile, string? embedUrl)
     {
-        var trip = await db.Trips.FindAsync(activity.TripId);
+        var trip = await db.Trips
+            .Include(t => t.Participants)
+            .FirstOrDefaultAsync(t => t.Id == activity.TripId);
+
         if (trip is null)
         {
             return NotFound();
         }
-        var currentUser = _userManager.GetUserId(User);
-        if (trip.OrganizerId != currentUser && !User.IsInRole("Admin"))
+
+        if (!IsTripOrganizer(trip))
         {
             TempData["message"] = "You do not have permission to add activities to this trip";
             TempData["messageType"] = "alert-danger";
             return RedirectToAction("Show", "Trips", new { id = activity.TripId });
         }
 
-        if(mediaFile != null && mediaFile.Length > 0)
+        ViewBag.Participants = trip.Participants;
+
+        if (mediaFile != null && mediaFile.Length > 0)
         {
             var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif", ".mp4", ".mov" };
             var fileExtension = Path.GetExtension(mediaFile.FileName).ToLowerInvariant();
@@ -117,6 +142,11 @@ public class ActivitiesController : Controller
         
         if (TryValidateModel(activity) && ModelState.IsValid)
         {
+            if (string.IsNullOrEmpty(activity.AssignedUserId))
+            {
+                activity.AssignedUserId = null;
+            }
+
             db.Activities.Add(activity);
             await db.SaveChangesAsync();
             TempData["message"] = "New activity was created";
@@ -140,6 +170,8 @@ public class ActivitiesController : Controller
 
         ViewBag.CurrentUserId = _userManager.GetUserId(User);
         ViewBag.IsAdmin = User.IsInRole("Admin");
+        ViewBag.CanEdit = IsTripOrganizer(activity.Trip);
+        ViewBag.IsAssigned = IsAssignedMember(activity);
         return View(activity);
 
     }
@@ -148,22 +180,27 @@ public class ActivitiesController : Controller
     public async Task<IActionResult> Edit(int id)
     {
         var activity = await db.Activities
-            .Include(a => a.Trip)
-            .FirstOrDefaultAsync(a => a.Id == id);
+                       .Include(a => a.Trip)
+                           .ThenInclude(t => t!.Participants)
+                       .FirstOrDefaultAsync(a => a.Id == id);
 
-        if(activity is null || activity.Trip is null)
+        if (activity is null || activity.Trip is null)
         {
             return NotFound();
         }
 
-        var currentUser = _userManager.GetUserId(User);
-        if (activity.Trip.OrganizerId != currentUser && !User.IsInRole("Admin"))
+        bool canEdit = IsTripOrganizer(activity.Trip);
+        bool isAssigned = IsAssignedMember(activity);
+
+        if (!canEdit && !isAssigned)
         {
-            TempData["message"] = "You do not have permission to add activities to this trip";
+            TempData["message"] = "You don't have permission to edit this activity!";
             TempData["messageType"] = "alert-danger";
             return RedirectToAction("Show", "Trips", new { id = activity.TripId });
         }
 
+        ViewBag.CanEdit = canEdit;
+        ViewBag.Participants = activity.Trip.Participants;
         return View(activity);
     }
 
@@ -171,21 +208,42 @@ public class ActivitiesController : Controller
     public async Task<IActionResult> Edit(int id, Activity reqActivity, IFormFile? mediaFile, string? embedUrl, bool removeMedia = false)
     {
         var activity = await db.Activities
-            .Include(a => a.Trip)
-            .FirstOrDefaultAsync(a => a.Id == id);
+                        .Include(a => a.Trip)
+                            .ThenInclude(t => t!.Participants)
+                        .FirstOrDefaultAsync(a => a.Id == id);
 
         if (activity is null || activity.Trip is null)
         {
             return NotFound();
         }
 
-        var currentUser = _userManager.GetUserId(User);
-        if (activity.Trip.OrganizerId != currentUser && !User.IsInRole("Admin"))
+        bool canEdit = IsTripOrganizer(activity.Trip);
+        bool isAssigned = IsAssignedMember(activity);
+
+        if (!canEdit && !isAssigned)
         {
-            TempData["message"] = "You do not have permission to add activities to this trip";
+            TempData["message"] = "You don't have permission to edit this activity!";
             TempData["messageType"] = "alert-danger";
             return RedirectToAction("Show", "Trips", new { id = activity.TripId });
         }
+
+        if (!canEdit && isAssigned)
+        {
+            var allowedStatuses = new[] { "To Do", "In Progress", "Done" };
+            if (!allowedStatuses.Contains(reqActivity.Status))
+            {
+                return BadRequest();
+            }
+
+            activity.Status = reqActivity.Status;
+            await db.SaveChangesAsync();
+            TempData["message"] = "Activity status was successfully modified";
+            TempData["messageType"] = "alert-success";
+            return RedirectToAction("Show", new { id = activity.Id });
+        }
+
+        ViewBag.CanEdit = canEdit;
+        ViewBag.Participants = activity.Trip.Participants;
 
         if (removeMedia)
         { 
@@ -266,6 +324,7 @@ public class ActivitiesController : Controller
             activity.Status = reqActivity.Status;
             activity.StartTime = reqActivity.StartTime;
             activity.EndTime = reqActivity.EndTime;
+            activity.AssignedUserId = string.IsNullOrEmpty(reqActivity.AssignedUserId) ? null : reqActivity.AssignedUserId;
 
             await db.SaveChangesAsync();
             TempData["message"] = "Activity was successfully modified";
@@ -292,10 +351,9 @@ public class ActivitiesController : Controller
 
         int tripId = activity.TripId;
 
-        var currUserId = _userManager.GetUserId(User);
-        if (activity.Trip.OrganizerId != currUserId && !User.IsInRole("Admin"))
+        if (!IsTripOrganizer(activity.Trip) && !User.IsInRole("Admin"))
         {
-            TempData["message"] = "You do not have permission to delete this activity";
+            TempData["message"] = "You don't have permission to delete this activity!";
             TempData["messageType"] = "alert-danger";
             return RedirectToAction("Show", "Trips", new { id = tripId });
         }
@@ -305,6 +363,18 @@ public class ActivitiesController : Controller
         TempData["message"] = "Activity was deleted";
         TempData["messageType"] = "alert-success";
         return RedirectToAction("Show", "Trips", new { id = tripId });
+    }
+
+    private bool IsTripOrganizer(Trip? trip)
+    {
+        var currentUserId = _userManager.GetUserId(User);
+        return trip?.OrganizerId == currentUserId;
+    }
+
+    private bool IsAssignedMember(Activity activity)
+    {
+        var currentUserId = _userManager.GetUserId(User);
+        return activity.AssignedUserId == currentUserId;
     }
 
 }

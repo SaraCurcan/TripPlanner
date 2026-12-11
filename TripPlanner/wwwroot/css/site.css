@@ -197,6 +197,7 @@ body {
         background-color: #ffffff;
     }
 
+
 .trip-pill {
     background-color: #dbeaf5;
     color: #2b4a5f;
@@ -231,3 +232,36 @@ body {
     --bs-btn-active-bg: #2b4a5f;
     --bs-btn-active-border-color: #2b4a5f;
 }
+
+.custom-navbar {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e2ddd4;
+    box-shadow: 0 2px 10px rgba(47, 54, 50, 0.05);
+}
+
+.navbar-brand-simple {
+    font-weight: 700;
+    font-size: 1.3rem;
+    color: #4f6f5b !important;
+    letter-spacing: -0.3px;
+}
+
+.custom-nav-link {
+    color: #3a443f !important;
+    font-weight: 500;
+    padding: 0.35rem 0.25rem !important;
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+    .custom-nav-link:hover {
+        color: #4f6f5b !important;
+        border-bottom-color: #c5d6cb;
+    }
+
+    .custom-nav-link.active {
+        color: #4f6f5b !important;
+        font-weight: 600;
+        border-bottom-color: #7c9a87;
+    }
+

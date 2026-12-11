@@ -2,6 +2,9 @@
 
 @{
     ViewBag.Title = "Activity details";
+    bool canEdit = ViewBag.CanEdit == true;
+    bool isAssigned = ViewBag.IsAssigned == true;
+    bool isAdmin = ViewBag.IsAdmin == true;
 }
 
 <div class="d-flex justify-content-center">
@@ -26,13 +29,24 @@
                 <span class="badge bg-secondary ms-2 fs-6">@Model.Status</span>
             </h3>
 
-            @if (Model.Trip?.OrganizerId == ViewBag.CurrentUserId || ViewBag.IsAdmin)
+            @if (canEdit || isAssigned || isAdmin)
             {
                 <div class="d-flex gap-2">
-                    <a class="btn btn-outline-success" asp-controller="Activities" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
-                    <form method="post" asp-controller="Activities" asp-action="Delete" asp-route-id="@Model.Id">
-                        <button class="btn btn-danger" type="submit">Delete</button>
-                    </form>
+                    @if (canEdit)
+                    {
+                        <a class="btn btn-outline-success" asp-controller="Activities" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+                    }
+                    else if (isAssigned)
+                    {
+                        <a class="btn btn-outline-success" asp-controller="Activities" asp-action="Edit" asp-route-id="@Model.Id">Update Status</a>
+                    }
+
+                    @if (canEdit || isAdmin)
+                    {
+                        <form method="post" asp-controller="Activities" asp-action="Delete" asp-route-id="@Model.Id">
+                            <button class="btn btn-danger" type="submit">Delete</button>
+                        </form>
+                    }
                 </div>
             }
         </div>
