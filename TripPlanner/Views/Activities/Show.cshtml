@@ -7,8 +7,15 @@
     bool isAdmin = ViewBag.IsAdmin == true;
 }
 
-<div class="d-flex justify-content-center">
-    <a class="btn btn-outline-success" asp-controller="Trips" asp-action="Show" asp-route-id="@Model.TripId">Back to trip</a>
+@{
+    string type="";
+    if (Model.Status == "To Do") { type = "status-todo"; }
+    else if (Model.Status=="In Progress") { type = "status-inprogress"; }
+    else if (Model.Status == "Done") { type = "status-done"; }
+}
+
+<div class="d-flex justify-content-center mt-3">
+    <a class="btn btn-outline-primary" asp-controller="Trips" asp-action="Show" asp-route-id="@Model.TripId">Back to trip</a>
 </div>
 
 <br />
@@ -26,7 +33,7 @@
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h3 class="card-title alert-success py-3 px-3 rounded-2 mb-0">
                 @Model.Title
-                <span class="badge bg-secondary ms-2 fs-6">@Model.Status</span>
+                <span class="badge ms-2 fs-6 @type">@Model.Status</span>
             </h3>
 
             @if (canEdit || isAssigned || isAdmin)
@@ -34,11 +41,11 @@
                 <div class="d-flex gap-2">
                     @if (canEdit)
                     {
-                        <a class="btn btn-outline-success" asp-controller="Activities" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+                        <a class="btn btn-outline-primary" asp-controller="Activities" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
                     }
                     else if (isAssigned)
                     {
-                        <a class="btn btn-outline-success" asp-controller="Activities" asp-action="Edit" asp-route-id="@Model.Id">Update Status</a>
+                        <a class="btn btn-outline-primary" asp-controller="Activities" asp-action="Edit" asp-route-id="@Model.Id">Update Status</a>
                     }
 
                     @if (canEdit || isAdmin)
@@ -60,7 +67,9 @@
 
         <p class="mb-0 text-muted">
             <strong>Assigned to:</strong>
+            <span class="trip-pill">
             @(Model.AssignedUser?.UserName?.Split('@')[0] ?? "Unassigned")
+            </span>
         </p>
 
         @if (!string.IsNullOrEmpty(Model.MediaPath))

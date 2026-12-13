@@ -32,9 +32,13 @@ html {
 
 body {
     background-color: #faf8f5;
-    color: #2f3632;
+    color: #3d3229;
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     margin-bottom: 0;
+}
+
+.text-muted {
+    color: #7a6b5f !important;
 }
 
 .navbar {
@@ -265,3 +269,14 @@ body {
         border-bottom-color: #7c9a87;
     }
 
+.status-todo { background-color: #dbeaf5; color: #2b4a5f; }
+.status-inprogress { background-color: #2563eb; color: #ffffff; }
+.status-done { background-color: #1f3a4d; color: #ffffff; }
+
+.card {
+    --bs-card-color: #3d3229;
+    --bs-card-title-color: #3d3229;
+}
+.text-dark {
+    color: #3d3229 !important;
+}

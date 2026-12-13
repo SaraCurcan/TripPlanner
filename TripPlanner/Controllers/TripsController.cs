@@ -1,10 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.Build.Framework;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ValueGeneration.Internal;
 using TripPlanner.Data;
 using TripPlanner.Models;
 
@@ -201,7 +198,7 @@ public class TripsController : Controller
         {
             TempData["message"] = "You do not have permission to delete this participant";
             TempData["messageType"] = "alert-danger";
-            return RedirectToAction("Show");
+            return RedirectToAction("Show", new {id});
         }
 
         var remUser = trip.Participants.FirstOrDefault(p => p.Id == userId);
