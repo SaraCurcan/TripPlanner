@@ -26,7 +26,7 @@
             <div class="d-flex align-items-center gap-2 mb-2">
                 <span class="trip-pill"><i class="bi bi-geo-alt"></i>@Model.Destination</span>
                 <span class="text-muted small">
-                    @Model.StartDate?.ToString("dd.MM.yyyy")– @Model.EndDate?.ToString("dd.MM.yyyy")
+                    @Model.StartDate?.ToString("dd.MM.yyyy") – @Model.EndDate?.ToString("dd.MM.yyyy")
                 </span>
             </div>
 
@@ -48,26 +48,58 @@
         <br />
         <hr style="border-color: #e2e8f0; opacity: 0.6;" />
 
-        <div class="d-flex justify-content-between align-items-start gap-3">
+
+
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mt-3">
         
-            <div class="d-flex align-items-center gap-2">
+           
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                <div class="d-flex align-items-center gap-2">
                 <span class="text-muted">Organizer:</span>
                 <span class="trip-pill organizer-pill">
                     <i class="bi bi-person"></i> @(Model.Organizer?.UserName?.Split('@')[0] ?? "Unknown")
                 </span>
-            </div>
+                 </div>
+
+                @if (Model.OrganizerId == ViewBag.CurrentUserId)
+                {
+                    <form class="d-flex align-items-center gap-2" method="post" asp-controller="Trips" asp-action="AddParticipant" asp-route-id="@Model.Id">
+                        <select name="userId" class="form-select" style="width: auto">
+                            <option value="" selected>Select a user</option>
+                            @foreach(ApplicationUser user in ViewBag.users)
+                                {
+                                    <option value="@user.Id">@user.Email</option>
+                                }
+
+                        </select>
+                       
+                            <input type="submit" class="btn btn-primary" value="+" />
+                
+                    </form>
+                }
+
+                </div>
             
             <div class="d-flex align-items-center flex-wrap gap-2">
                 <span class="text-muted">Participants:</span>
                 @foreach (var p in Model.Participants.Where(p=>p.Id != Model.OrganizerId))
                 {
-                    <span class="trip-pill">@p.UserName?.Split('@')[0]</span>
+                        <span class="trip-pill d-inline-flex align-items-center gap-1">
+                        @p.UserName?.Split('@')[0]
+                        @if (Model.OrganizerId == ViewBag.CurrentUserId)
+                        {
+                            <form method="post" asp-controller="Trips" asp-action="RemoveParticipant" asp-route-id="@Model.Id">
+                                <input type="hidden" name="userId" value="@p.Id" />
+                                <button type="submit" style="background: transparent; border: none; padding: 0 4px; color: inherit; cursor: pointer;">x</button>
+                            </form>                
+                        }
+                    </span>
                 }
             </div>
-
-        </div>
-    </div>
    
+</div>
+</div>
 </div>
 
 <br />
