@@ -6,6 +6,7 @@ using TripPlanner.Data;
 using TripPlanner.Models;
 
 namespace TripPlanner.Controllers;
+
 [Authorize(Roles = "Admin,Member")]
 public class ActivitiesController : Controller
 {
@@ -23,19 +24,6 @@ public class ActivitiesController : Controller
         _env = env;
     }
 
-    [HttpGet]
-    public async Task<IActionResult> MyActivities()
-    {
-        var currentUserId = _userManager.GetUserId(User);
-
-        var myActivities = await db.Activities
-            .Include(a => a.Trip)
-            .Where(a => a.AssignedUserId == currentUserId)
-            .OrderBy(a => a.StartTime)
-            .ToListAsync();
-
-        return View(myActivities);
-    }
 
     [HttpGet]
     public async Task<IActionResult> New(int tripId)
@@ -133,13 +121,11 @@ public class ActivitiesController : Controller
             ModelState.Remove(nameof(activity.MediaPath));
         }
 
-        ModelState.Remove("Trip");
-
         if (activity.EndTime <= activity.StartTime)
         {
             ModelState.AddModelError("EndTime", "The end date must be after the start date");
         }
-        
+
         if (TryValidateModel(activity) && ModelState.IsValid)
         {
             if (string.IsNullOrEmpty(activity.AssignedUserId))
@@ -159,9 +145,12 @@ public class ActivitiesController : Controller
     public async Task<IActionResult> Show(int id)
     {
         var activity = await db.Activities
-            .Include(a => a.Trip)
-            .Include(a => a.AssignedUser)
-            .FirstOrDefaultAsync(a=>a.Id==id);
+        .Include(a => a.Trip)
+            .ThenInclude(t => t!.Participants)
+        .Include(a => a.AssignedUser)
+        .Include(a => a.Comments.OrderBy(c => c.PostedAt))
+            .ThenInclude(c => c.User)
+        .FirstOrDefaultAsync(a => a.Id == id);
 
         if (activity is null || activity.Trip is null)
         {
@@ -172,6 +161,7 @@ public class ActivitiesController : Controller
         ViewBag.IsAdmin = User.IsInRole("Admin");
         ViewBag.CanEdit = IsTripOrganizer(activity.Trip);
         ViewBag.IsAssigned = IsAssignedMember(activity);
+        ViewBag.CanComment = IsTripOrganizer(activity.Trip) || activity.Trip.Participants.Any(p => p.Id == _userManager.GetUserId(User));
         return View(activity);
 
     }
@@ -246,7 +236,7 @@ public class ActivitiesController : Controller
         ViewBag.Participants = activity.Trip.Participants;
 
         if (removeMedia)
-        { 
+        {
             if (!string.IsNullOrEmpty(activity.MediaPath) && activity.MediaPath.StartsWith("/images/"))
             {
                 var oldFilePath = Path.Combine(_env.WebRootPath, activity.MediaPath.TrimStart('/'));
@@ -309,9 +299,6 @@ public class ActivitiesController : Controller
             ModelState.Remove(nameof(activity.MediaPath));
         }
 
-        ModelState.Remove("Trip");
-        ModelState.Remove(nameof(reqActivity.MediaPath));
-
         if (reqActivity.EndTime <= reqActivity.StartTime)
         {
             ModelState.AddModelError("EndTime", "The end date must be after the start date");
@@ -365,6 +352,20 @@ public class ActivitiesController : Controller
         return RedirectToAction("Show", "Trips", new { id = tripId });
     }
 
+    [HttpGet]
+    public async Task<IActionResult> MyActivities()
+    {
+        var currentUserId = _userManager.GetUserId(User);
+
+        var myActivities = await db.Activities
+            .Include(a => a.Trip)
+            .Where(a => a.AssignedUserId == currentUserId)
+            .OrderBy(a => a.StartTime)
+            .ToListAsync();
+
+        return View(myActivities);
+    }
+
     private bool IsTripOrganizer(Trip? trip)
     {
         var currentUserId = _userManager.GetUserId(User);
@@ -378,4 +379,3 @@ public class ActivitiesController : Controller
     }
 
 }
-

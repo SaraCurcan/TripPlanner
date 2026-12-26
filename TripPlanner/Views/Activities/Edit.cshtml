@@ -40,15 +40,15 @@
                                 }
                             </select>
                             <span asp-validation-for="AssignedUserId" class="text-danger"></span>
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="mb-3 p-3 bg-light rounded-3 border">
-                            <small class="text-muted d-block">Activity</small>
-                            <strong>@Model.Title</strong>
-                        </div>
-                    }
+                    </div>
+                }
+                else
+                {
+                    <div class="mb-3 p-3 bg-light rounded-3 border">
+                        <small class="text-muted d-block">Activity</small>
+                        <strong>@Model.Title</strong>
+                    </div>
+                }
 
                 <div class="mb-3">
                     <label asp-for="Status" class="form-label">Status</label>
