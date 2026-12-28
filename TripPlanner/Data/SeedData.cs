@@ -180,7 +180,7 @@ public class SeedData
             paris.Participants.Add(maria);
             paris.Participants.Add(bogdan);
 
-            //Activities sibiu
+            
             var museum = new Activity
             {
                 Title = "Visit the ASTRA Village Museum",
@@ -189,6 +189,7 @@ public class SeedData
                 StartTime = new DateTime(2026, 12, 18, 11, 0, 0),
                 EndTime = new DateTime(2026, 12, 18, 16, 0, 0),
                 MediaType = "Image",
+                MediaPath = "/images/fe76745c-d180-4cbf-8cc5-41bba36767aa.jpg",
                 AssignedUserId = andrei.Id
             };
             museum.Comments.Add(new Comment
@@ -205,6 +206,7 @@ public class SeedData
                 StartTime = new DateTime(2026, 12, 18, 19, 0, 0),
                 EndTime = new DateTime(2026, 12, 18, 21, 0, 0),
                 MediaType = "Image",
+                MediaPath = "/images/f5b3be0d-6516-4984-8d6e-4c451e956b1f.jpg",
                 AssignedUserId = daniel.Id
             };
             sibiu.Activities.Add(museum);
@@ -244,6 +246,7 @@ public class SeedData
                 StartTime = new DateTime(2026, 11, 16, 9, 0, 0),
                 EndTime = new DateTime(2027, 01, 10, 18, 0, 0),
                 MediaType = "Image",
+                MediaPath = "/images/fd66c401-02ef-4eb1-9e5d-202b2ae06532.jpg",
                 AssignedUserId = diana.Id
             };
 
@@ -261,7 +264,8 @@ public class SeedData
                 Status = ToDo,
                 StartTime = new DateTime(2027, 01, 03, 9, 0, 0),
                 EndTime = new DateTime(2027, 01, 20, 18, 0, 0),
-                MediaType = "Image"
+                MediaType = "Image",
+                MediaPath = "/images/569f618b-c72b-4ef9-82c3-0c3f9a0bf2b1.jpg"
 
             };
             var eiffelTickets = new Activity
@@ -272,6 +276,7 @@ public class SeedData
                 StartTime = new DateTime(2026, 12, 14, 9, 0, 0),
                 EndTime = new DateTime(2026, 12, 21, 18, 0, 0),
                 MediaType = "Image",
+                MediaPath = "/images/b353625d-390e-47af-b1cf-620f27b5383e.jpg",
                 AssignedUserId = daniel.Id
             };
             paris.Activities.Add(flights);
@@ -317,6 +322,7 @@ public class SeedData
                 Status = ToDo,
                 StartTime = new DateTime(2027, 5, 5, 9, 0, 0),
                 EndTime = new DateTime(2027, 5, 5, 13, 0, 0),
+                MediaPath = "/images/c51d40f8-6f3f-4b01-98c8-6e04f6fedfa8.jpg",
                 MediaType = "Image"
             };
             rome.Activities.Add(romeFlights);

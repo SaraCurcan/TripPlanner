@@ -264,6 +264,3 @@ public class TripsController : Controller
 
     }
 }
-
-
-
